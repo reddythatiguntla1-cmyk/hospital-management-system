@@ -11,6 +11,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.env.EnvironmentPostProcessor;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
+import org.springframework.core.env.PropertySource;
 
 /**
  * Translates deployment-style database variables into spring.datasource.* properties.
@@ -25,13 +26,46 @@ public class DatabaseEnvironmentPostProcessor implements EnvironmentPostProcesso
 
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment env, SpringApplication application) {
-        Map<String, Object> props = resolve(env::getProperty);
+        Map<String, Object> props = resolve(name -> rawProperty(env, name));
         if (!props.isEmpty()) {
             env.getPropertySources().addLast(new MapPropertySource(SOURCE_NAME, props));
         }
     }
 
-    static Map<String, Object> resolve(Function<String, String> get) {
+    /**
+     * Reads the value exactly as stored in the first property source that defines it.
+     * Environment.getProperty() would also expand ${...} placeholders inside the value, which
+     * throws for platform templates such as ${{db.PRIVATE_HOST}} that were not substituted.
+     */
+    static String rawProperty(ConfigurableEnvironment env, String name) {
+        for (PropertySource<?> source : env.getPropertySources()) {
+            if (SOURCE_NAME.equals(source.getName())) {
+                continue;
+            }
+            Object value = source.getProperty(name);
+            if (value != null) {
+                return value.toString();
+            }
+        }
+        return null;
+    }
+
+    private static String checked(String name, String value) {
+        if (value != null && value.contains("${")) {
+            throw new IllegalStateException("Environment variable " + name
+                    + " contains an unresolved placeholder (" + mask(name, value) + "). The platform did not"
+                    + " substitute it; check the variable reference in the deployment settings.");
+        }
+        return value;
+    }
+
+    private static String mask(String name, String value) {
+        return name.contains("PASSWORD") || name.contains("URL") ? "value hidden" : value;
+    }
+
+    static Map<String, Object> resolve(Function<String, String> raw) {
+        Function<String, String> get = name -> checked(name, raw.apply(name));
+
         String dbUrl = text(get.apply("DB_URL"));
         String databaseUrl = text(get.apply("DATABASE_URL"));
         String host = text(get.apply("DB_HOST"));

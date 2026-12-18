@@ -48,6 +48,24 @@ class DatabaseEnvironmentPostProcessorTest {
     }
 
     @Test
+    void readsLiteralPlaceholderTemplatesWithoutResolvingThem() {
+        org.springframework.mock.env.MockEnvironment env = new org.springframework.mock.env.MockEnvironment()
+                .withProperty("DB_HOST", "${{db.PRIVATE_HOST}}");
+        // Environment.getProperty would throw here; the raw read must not.
+        assertThat(DatabaseEnvironmentPostProcessor.rawProperty(env, "DB_HOST")).isEqualTo("${{db.PRIVATE_HOST}}");
+    }
+
+    @Test
+    void unresolvedPlaceholderGivesClearErrorWithoutLeakingSecrets() {
+        Map<String, String> env = Map.of("DB_HOST", "pg", "DB_NAME", "hospital",
+                "DB_USERNAME", "${{db.POSTGRES_USER}}", "DB_PASSWORD", "x");
+        assertThatThrownBy(() -> resolve(env)).isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("DB_USERNAME").hasMessageContaining("unresolved placeholder");
+        assertThatThrownBy(() -> resolve(Map.of("DB_HOST", "pg", "DB_NAME", "h", "DB_PASSWORD", "${secret}")))
+                .hasMessageNotContaining("secret}");
+    }
+
+    @Test
     void rejectsInvalidInput() {
         assertThatThrownBy(() -> resolve(Map.of("DATABASE_URL", "mysql://u:p@h/d"))).isInstanceOf(IllegalStateException.class);
         assertThatThrownBy(() -> resolve(Map.of("DB_HOST", "h"))).isInstanceOf(IllegalStateException.class);
