@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Medical Records - MediCare HMS</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+<div class="main"><main id="content" class="p-3 p-md-4"></main></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/app.js"></script>
+<script>
+  const patientLabel = (r) => `${r.fullName} (#${r.id})`;
+  crudPage({
+    nav: 'records.html', title: 'Patient Medical Records', singular: 'Medical record', endpoint: '/api/medical-records',
+    filters: [
+      {name: 'q', label: 'Search diagnosis, treatment or patient'},
+      {name: 'patientId', label: 'All patients', type: 'select', optionsUrl: '/api/patients', optionLabel: patientLabel},
+    ],
+    columns: [
+      {label: 'Visit date', render: (r) => esc(fmtDate(r.visitDate))},
+      {label: 'Patient', render: (r) => `<strong>${esc(r.patientName)}</strong>`},
+      {label: 'Doctor', render: (r) => esc(r.doctorName)},
+      {label: 'Diagnosis', render: (r) => esc(r.diagnosis)},
+      {label: 'Treatment', render: (r) => esc(r.treatment)},
+      {label: 'Prescription', render: (r) => esc(r.prescription)},
+    ],
+    fields: [
+      {name: 'patientId', label: 'Patient', type: 'select', required: true, optionsUrl: '/api/patients', optionLabel: patientLabel},
+      {name: 'doctorId', label: 'Doctor', type: 'select', optionsUrl: '/api/doctors', optionLabel: (r) => `${r.fullName} - ${r.specialization}`},
+      {name: 'visitDate', label: 'Visit date', type: 'date', required: true},
+      {name: 'diagnosis', label: 'Diagnosis', required: true},
+      {name: 'treatment', label: 'Treatment', type: 'textarea', col: 12},
+      {name: 'prescription', label: 'Prescription', type: 'textarea', col: 12},
+      {name: 'notes', label: 'Notes', type: 'textarea', col: 12},
+    ],
+  });
+</script>
+</body>
+</html>

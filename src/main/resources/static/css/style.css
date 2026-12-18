@@ -1,0 +1,141 @@
+:root {
+  --sidebar-w: 250px;
+  --brand: #0d6efd;
+  --brand-dark: #0a3d91;
+}
+
+body {
+  background: #f4f7fb;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+#sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--sidebar-w);
+  background: linear-gradient(180deg, var(--brand-dark), #052a63);
+  color: #fff;
+  z-index: 1040;
+  overflow-y: auto;
+  transition: transform .25s ease;
+}
+
+#sidebar .brand {
+  padding: 1.1rem 1.25rem;
+  font-weight: 700;
+  font-size: 1.15rem;
+  border-bottom: 1px solid rgba(255, 255, 255, .12);
+}
+
+#sidebar .nav-link {
+  color: rgba(255, 255, 255, .78);
+  padding: .7rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  border-left: 3px solid transparent;
+}
+
+#sidebar .nav-link:hover {
+  background: rgba(255, 255, 255, .08);
+  color: #fff;
+}
+
+#sidebar .nav-link.active {
+  background: rgba(255, 255, 255, .15);
+  color: #fff;
+  border-left-color: #5ec2ff;
+}
+
+.main {
+  margin-left: var(--sidebar-w);
+  min-height: 100vh;
+}
+
+.topbar {
+  background: #fff;
+  border-bottom: 1px solid #e3e8ef;
+  padding: .75rem 1.25rem;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.card-stat {
+  border: 0;
+  border-radius: .75rem;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
+}
+
+.card-stat .icon {
+  width: 48px;
+  height: 48px;
+  border-radius: .75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+}
+
+.panel {
+  background: #fff;
+  border-radius: .75rem;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, .08);
+}
+
+.table > :not(caption) > * > * {
+  vertical-align: middle;
+}
+
+.actions {
+  white-space: nowrap;
+}
+
+.bar {
+  height: 10px;
+  border-radius: 5px;
+  background: #e9eef5;
+  overflow: hidden;
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+}
+
+#toasts {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  max-width: calc(100vw - 2rem);
+}
+
+#sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 991.98px) {
+  #sidebar {
+    transform: translateX(-100%);
+  }
+
+  body.sidebar-open #sidebar {
+    transform: none;
+  }
+
+  body.sidebar-open #sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .45);
+    z-index: 1030;
+  }
+
+  .main {
+    margin-left: 0;
+  }
+}

@@ -1,0 +1,1 @@
+org.springframework.boot.env.EnvironmentPostProcessor=com.hospital.hospital_management_sysytem.config.DatabaseEnvironmentPostProcessor

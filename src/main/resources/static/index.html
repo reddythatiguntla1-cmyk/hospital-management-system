@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard - MediCare HMS</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+<div class="main"><main id="content" class="p-3 p-md-4">
+  <div class="row g-3" id="stats"></div>
+  <div class="row g-3 mt-1">
+    <div class="col-lg-7"><div class="panel p-3 h-100">
+      <h2 class="h6 mb-3">Recent appointments</h2>
+      <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+        <thead class="table-light"><tr><th>Patient</th><th>Doctor</th><th>When</th><th>Status</th></tr></thead>
+        <tbody id="recent"></tbody></table></div>
+      <div id="recent-empty" class="text-muted small d-none py-2">No appointments yet.</div>
+      <a href="appointments.html" class="btn btn-sm btn-outline-primary mt-3">Manage appointments</a>
+    </div></div>
+    <div class="col-lg-5"><div class="panel p-3 h-100">
+      <h2 class="h6 mb-3">Appointments by status</h2><div id="by-status"></div>
+      <h2 class="h6 mt-4 mb-3">Quick actions</h2>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary btn-sm" href="patients.html"><i class="bi bi-person-plus me-1"></i>Patients</a>
+        <a class="btn btn-primary btn-sm" href="appointments.html"><i class="bi bi-calendar-plus me-1"></i>Book appointment</a>
+        <a class="btn btn-primary btn-sm" href="billing.html"><i class="bi bi-receipt me-1"></i>Billing</a>
+      </div>
+    </div></div>
+  </div>
+</main></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/app.js"></script>
+<script>
+  layout('index.html', 'Admin Dashboard');
+  const card = (icon, color, label, value, sub) => `<div class="col-6 col-xl-3"><div class="card card-stat"><div class="card-body d-flex align-items-center gap-3">
+    <div class="icon bg-${color}-subtle text-${color}"><i class="bi ${icon}"></i></div>
+    <div><div class="text-muted small">${label}</div><div class="fs-4 fw-semibold">${value}</div>${sub ? `<div class="small text-muted">${sub}</div>` : ''}</div></div></div></div>`;
+  (async () => {
+    try {
+      const s = await api('GET', '/api/dashboard');
+      document.getElementById('stats').innerHTML =
+        card('bi-people', 'primary', 'Patients', s.totalPatients) +
+        card('bi-person-badge', 'success', 'Doctors', s.totalDoctors, `${s.availableDoctors} available`) +
+        card('bi-building', 'info', 'Departments', s.totalDepartments) +
+        card('bi-calendar-check', 'warning', 'Appointments', s.totalAppointments, `${s.appointmentsToday} today`) +
+        card('bi-cash-coin', 'success', 'Revenue collected', fmtMoney(s.revenueCollected)) +
+        card('bi-hourglass-split', 'danger', 'Pending bills', s.pendingBills, fmtMoney(s.revenuePending) + ' outstanding');
+      const rec = document.getElementById('recent');
+      rec.innerHTML = s.recentAppointments.map((a) => `<tr><td>${esc(a.patientName)}</td><td>${esc(a.doctorName)}</td>
+        <td>${esc(fmtDateTime(a.appointmentDateTime))}</td><td>${badge(a.status)}</td></tr>`).join('');
+      document.getElementById('recent-empty').classList.toggle('d-none', s.recentAppointments.length > 0);
+      const colors = {SCHEDULED: '#0d6efd', COMPLETED: '#198754', CANCELLED: '#6c757d'};
+      const total = Math.max(1, s.totalAppointments);
+      document.getElementById('by-status').innerHTML = Object.entries(s.appointmentsByStatus).map(([k, v]) =>
+        `<div class="d-flex justify-content-between small mb-1"><span>${esc(k)}</span><strong>${v}</strong></div>
+         <div class="bar mb-3"><span style="width:${(v * 100 / total).toFixed(0)}%;background:${colors[k]}"></span></div>`).join('');
+    } catch (e) { toast(e.message, 'danger'); }
+  })();
+</script>
+</body>
+</html>
