@@ -16,7 +16,8 @@ WORKDIR /app
 COPY --from=build /workspace/app.jar app.jar
 USER app
 
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError" \
+# C1-only JIT and the serial GC make startup much faster on small CPU/memory limits (e.g. 512 MB).
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -Xshare:auto" \
     PORT=8080
 EXPOSE 8080
 
